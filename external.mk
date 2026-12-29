@@ -14,3 +14,10 @@ HOST_PYTHON3_CONF_OPTS := $(filter-out --disable-sqlite3,$(HOST_PYTHON3_CONF_OPT
 HOST_PYTHON3_DEPENDENCIES += host-sqlite
 $(HOST_PYTHON3_TARGET_CONFIGURE): | host-sqlite
 endif
+
+# pyproject.toml rejects setuptools >= 84.1 and Conan needs the host
+# variant, through host-python-requests. Buildroot fixed it after
+# 2026.11 by bumping to 3.5.3.
+ifeq ($(PYTHON_CHARSET_NORMALIZER_VERSION),3.5.2)
+HOST_PYTHON_CHARSET_NORMALIZER_BUILD_OPTS = $(PYTHON_CHARSET_NORMALIZER_BUILD_OPTS)
+endif
