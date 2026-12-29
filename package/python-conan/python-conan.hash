@@ -1,0 +1,4 @@
+# sha256 from https://pypi.org/pypi/conan/2.36.0/json
+# TODO: add the sha256 line of conan-2.36.0.tar.gz
+# sha256 of LICENSE.md at the 2.36.0 tag of https://github.com/conan-io/conan
+sha256  cb0cfe10fad4eeb3ec0c1482474ddae67dcf2b2715cfd58655f6d18e5ce92aac  LICENSE.md

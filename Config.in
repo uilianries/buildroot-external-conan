@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_CONAN_PATH/package/python-conan/Config.in.host"
+source "$BR2_EXTERNAL_CONAN_PATH/package/conan-profiles/Config.in.host"

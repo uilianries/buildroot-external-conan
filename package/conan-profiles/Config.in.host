@@ -1,0 +1,36 @@
+config BR2_PACKAGE_HOST_CONAN_PROFILES
+	bool "host conan-profiles"
+	select BR2_PACKAGE_HOST_PYTHON_CONAN
+	help
+	  Conan host and build profiles for the Buildroot toolchain,
+	  installed in share/conan/profiles of the host directory, and
+	  so in the SDK.
+
+	  The host profile cross-builds for the target with the
+	  Buildroot toolchain and sysroot. The build profile is for the
+	  machine running the SDK. Both find the SDK from their own
+	  location, so the SDK can be moved.
+
+if BR2_PACKAGE_HOST_CONAN_PROFILES
+
+config BR2_PACKAGE_HOST_CONAN_PROFILES_ARCH
+	string "arch"
+	help
+	  Conan 'arch' setting of the host profile. Leave empty to
+	  derive it from the target architecture. Set it to a value
+	  of Conan's settings.yml when it cannot be derived.
+
+config BR2_PACKAGE_HOST_CONAN_PROFILES_CPPSTD
+	string "compiler.cppstd"
+	default "gnu17"
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Conan 'compiler.cppstd' setting of the host profile.
+
+config BR2_PACKAGE_HOST_CONAN_PROFILES_BUILD_TYPE
+	string "build_type"
+	default "Release"
+	help
+	  Conan 'build_type' setting of the host profile.
+
+endif
