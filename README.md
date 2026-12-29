@@ -62,7 +62,6 @@ Enabling Conan also builds the host Python with its `sqlite3` module, which Buil
 
 ## Known gaps
 
-- The hash files of `python-conan` and `python-fasteners` have no hash for the source tarballs yet. Add the `sha256` lines from PyPI before the first build.
 - The host variants of `python-colorama` and `python-distro` and the `sqlite3` change of the host Python belong in Buildroot itself. They are here until they are accepted upstream.
 - No example project yet.
 

@@ -1,4 +1,4 @@
-# sha256 from https://pypi.org/pypi/fasteners/0.20/json
-# TODO: add the sha256 line of fasteners-0.20.tar.gz
+# Locally computed
+sha256  55dce8792a41b56f727ba6e123fcaee77fd87e638a6863cec00007bfea84c8d8  fasteners-0.20.tar.gz
 # sha256 of LICENSE at the 0.20 tag of https://github.com/harlowja/fasteners
 sha256  d2de2f566d2d0e0b509fb0ea1fa3669f49064ab1de21c57453cab3750a234e8f  LICENSE
