@@ -1,0 +1,122 @@
+name: Examples
+
+# Pull requests and pushes build the SDK example only. Manual runs build all the
+# examples.
+on:
+  # Changes to these files alone do not change what is built
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.vscode/**'
+  push:
+    branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.vscode/**'
+  workflow_dispatch:
+    inputs:
+      toolchain:
+        description: Toolchain of the examples (buildroot builds it from source, which takes hours)
+        type: choice
+        options: [bootlin, buildroot]
+        default: bootlin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILDROOT_VERSION: '2026.11'
+  BUILDROOT_SHA256: 55ca95e9c864403ebd87e346110a68d8c079644e9922cd886872674e4797d616
+
+jobs:
+  example:
+    name: ${{ matrix.example }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["sdk", "recipe", "deploy"]' || '["sdk"]') }}
+    env:
+      BR2_DL_DIR: ${{ github.workspace }}/dl
+      # Conan home of the SDK example. The other examples use $BR2_DL_DIR/conan
+      CONAN_HOME: ${{ github.workspace }}/dl/conan-sdk
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: buildroot-external-conan
+
+    - name: Install the Buildroot requirements
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends bc build-essential cpio file rsync unzip wget
+
+    - name: Get Buildroot
+      run: |
+        wget -q "https://buildroot.org/downloads/buildroot-$BUILDROOT_VERSION.tar.xz"
+        echo "$BUILDROOT_SHA256  buildroot-$BUILDROOT_VERSION.tar.xz" | sha256sum -c
+        tar xf "buildroot-$BUILDROOT_VERSION.tar.xz"
+
+    - name: Restore the downloads and the Conan cache
+      uses: actions/cache/restore@v4
+      with:
+        path: dl
+        key: dl-${{ matrix.example }}-${{ env.BUILDROOT_VERSION }}-${{ github.run_id }}
+        restore-keys: dl-${{ matrix.example }}-${{ env.BUILDROOT_VERSION }}-
+
+    # A prebuilt toolchain saves building GCC and glibc. Only for CI: Bootlin
+    # toolchains run on x86_64 machines only.
+    - name: Use the Bootlin toolchain
+      if: inputs.toolchain != 'buildroot'
+      run: |
+        printf '\n%s\n' \
+          BR2_TOOLCHAIN_EXTERNAL=y \
+          BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y \
+          BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y \
+          >> "buildroot-external-conan/examples/${{ matrix.example }}/${{ matrix.example }}_defconfig"
+
+    - name: Build the SDK, build the application with it and run it
+      if: matrix.example == 'sdk'
+      run: |
+        python3 buildroot-external-conan/examples/sdk/build.py \
+          --buildroot "buildroot-$BUILDROOT_VERSION" \
+          --output output
+
+    - name: Build the recipe example
+      if: matrix.example == 'recipe'
+      run: |
+        make -C "buildroot-$BUILDROOT_VERSION" O="$PWD/output" \
+          BR2_EXTERNAL="$PWD/buildroot-external-conan:$PWD/buildroot-external-conan/examples/recipe" \
+          BR2_DEFCONFIG="$PWD/buildroot-external-conan/examples/recipe/recipe_defconfig" \
+          defconfig
+        make -C output
+        test -x output/target/usr/bin/hello-conan
+        test -x output/target/usr/bin/hello-autotools
+
+    - name: Build the deploy example
+      if: matrix.example == 'deploy'
+      run: |
+        make -C "buildroot-$BUILDROOT_VERSION" O="$PWD/output" \
+          BR2_EXTERNAL="$PWD/buildroot-external-conan" \
+          BR2_DEFCONFIG="$PWD/buildroot-external-conan/examples/deploy/deploy_defconfig" \
+          defconfig
+        make -C output
+        test -x output/target/usr/bin/mosquitto_pub
+        test -x output/target/usr/bin/mosquitto_sub
+
+    - name: Save the downloads and the Conan cache
+      uses: actions/cache/save@v4
+      with:
+        path: dl
+        key: dl-${{ matrix.example }}-${{ env.BUILDROOT_VERSION }}-${{ github.run_id }}
