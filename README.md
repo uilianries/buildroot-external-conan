@@ -2,8 +2,6 @@
 
 A [Buildroot](https://buildroot.org) external tree (br2-external) that brings the [Conan](https://conan.io) C/C++ package manager to Buildroot.
 
-> **Status:** first draft. Not built or tested yet. See [Known gaps](#known-gaps).
-
 ## Which way do you need?
 
 ### Cross-compile your app with the SDK

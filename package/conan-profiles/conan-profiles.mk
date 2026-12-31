@@ -6,7 +6,8 @@
 
 HOST_CONAN_PROFILES_DEPENDENCIES = toolchain host-python-conan
 
-HOST_CONAN_PROFILES_DIR = $(HOST_DIR)/share/conan/profiles
+# Not named <PKG>_DIR, which Buildroot sets to the build directory
+HOST_CONAN_PROFILES_INSTALL_DIR = $(HOST_DIR)/share/conan/profiles
 
 # Conan 'arch' for each BR2_ARCH. 32-bit ARM is handled apart, as it
 # depends on the architecture level and the float ABI. Big-endian ARM
@@ -74,7 +75,7 @@ define HOST_CONAN_PROFILES_INSTALL_CMDS
 			"from BR2_TOOLCHAIN_GCC_AT_LEAST." >&2; \
 		exit 1; \
 	fi
-	mkdir -p $(HOST_CONAN_PROFILES_DIR)
+	mkdir -p $(HOST_CONAN_PROFILES_INSTALL_DIR)
 	sed \
 		-e 's#@@GNU_TARGET_NAME@@#$(GNU_TARGET_NAME)#g' \
 		-e 's#@@ARCH@@#$(HOST_CONAN_PROFILES_ARCH)#' \
@@ -87,9 +88,9 @@ define HOST_CONAN_PROFILES_INSTALL_CMDS
 		-e 's#@@TARGET_CXX@@#$(HOST_CONAN_PROFILES_CXX)#' \
 		$(HOST_CONAN_PROFILES_SED_NO_CXX) \
 		$(HOST_CONAN_PROFILES_PKGDIR)/host.in \
-		> $(HOST_CONAN_PROFILES_DIR)/host
+		> $(HOST_CONAN_PROFILES_INSTALL_DIR)/host
 	$(INSTALL) -m 0644 $(HOST_CONAN_PROFILES_PKGDIR)/build \
-		$(HOST_CONAN_PROFILES_DIR)/build
+		$(HOST_CONAN_PROFILES_INSTALL_DIR)/build
 endef
 
 $(eval $(host-generic-package))
