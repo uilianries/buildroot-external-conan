@@ -1,5 +1,7 @@
 # buildroot-external-conan
 
+![Buildroot External Conan](logo.png)
+
 A [Buildroot](https://buildroot.org) external tree (br2-external) that brings the [Conan](https://conan.io) C/C++ package manager to Buildroot.
 
 ## Which way do you need?

@@ -7,6 +7,7 @@ on:
   pull_request:
     paths-ignore:
       - '**.md'
+      - 'logo.png'
       - 'docs/**'
       - 'LICENSE'
       - '.gitignore'
@@ -15,6 +16,7 @@ on:
     branches: [master]
     paths-ignore:
       - '**.md'
+      - 'logo.png'
       - 'docs/**'
       - 'LICENSE'
       - '.gitignore'
