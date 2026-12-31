@@ -52,10 +52,7 @@ define conan-infra-fetch
 		> $(2)/graph.json 2> $(2)/cache.log || \
 	$(call conan-infra-graph,$(1),$(2),$(3)) > $(2)/graph.json
 	$(CONAN_INFRA_ENV) $(HOST_DIR)/bin/python3 \
-		$(CONAN_INFRA_SUPPORT)/download_binaries.py \
-		$(HOST_DIR)/bin/conan $(2)/graph.json
-	$(CONAN_INFRA_ENV) $(HOST_DIR)/bin/python3 \
-		$(CONAN_INFRA_SUPPORT)/build_tools.py \
+		$(CONAN_INFRA_SUPPORT)/fetch.py \
 		$(HOST_DIR)/bin/conan $(2) $(CONAN_INFRA_PROFILES)
 endef
 
@@ -84,18 +81,21 @@ define conan-infra-legal-info
 		--manifest $(LEGAL_MANIFEST_CSV_TARGET)
 endef
 
+# The folder of the files of the generators depends on the layout of the
+# conanfile, so the deployer links it to <working directory>/deploy/generators.
+
 # PATH with the programs of the tool requirements, from the build
 # environment of Conan. Cross builds look for them there, such as flatc.
 #  $(1): working directory
 conan-infra-path = $$(PATH=$(BR_PATH); \
-	. "$$(find $(1) -name conanbuild.sh | head -n 1)" >/dev/null \
+	. "$(1)/deploy/generators/conanbuild.sh" >/dev/null \
 	&& echo "$$PATH")
 
 # Value of a variable set by the script of the AutotoolsDeps generator
 #  $(1): working directory
 #  $(2): variable
 conan-infra-autotools-var = $$(unset $(2); \
-	. "$$(find $(1) -name conanautotoolsdeps.sh | head -n 1)" >/dev/null \
+	. "$(1)/deploy/generators/conanautotoolsdeps.sh" >/dev/null \
 	&& echo "$$$(2)")
 
 ################################################################################
@@ -136,21 +136,11 @@ $(2)_CONF_ENV += PATH="$$(call conan-infra-path,$$($(2)_CONAN_DIR))"
 $(2)_MAKE_ENV += PATH="$$(call conan-infra-path,$$($(2)_CONAN_DIR))"
 
 # Conan's CMake toolchain chains the one of Buildroot. The last
-# CMAKE_TOOLCHAIN_FILE given to CMake wins. Its path depends on the
-# layout of the conanfile.
+# CMAKE_TOOLCHAIN_FILE given to CMake wins.
 ifneq ($$(filter CMakeToolchain,$$($(2)_CONAN_GENERATORS)),)
 $(2)_CONF_OPTS += \
-	-DCMAKE_TOOLCHAIN_FILE="$$($(2)_CONAN_DIR)/buildroot_toolchain.cmake" \
+	-DCMAKE_TOOLCHAIN_FILE="$$($(2)_CONAN_DIR)/deploy/generators/conan_toolchain.cmake" \
 	-DCMAKE_BUILD_TYPE=$$(CONAN_INFRA_BUILD_TYPE)
-
-define $(2)_CONAN_CMAKE
-	toolchain=$$$$(find $$($$(PKG)_CONAN_DIR) -name conan_toolchain.cmake \
-		| head -n 1); \
-	test -n "$$$$toolchain" && \
-	printf 'include("%s")\n' "$$$$toolchain" \
-		> $$($$(PKG)_CONAN_DIR)/buildroot_toolchain.cmake
-endef
-$(2)_PRE_CONFIGURE_HOOKS += $(2)_CONAN_CMAKE
 endif
 
 # configure gets the flags on its command line, so Conan's are added there
@@ -163,7 +153,7 @@ $(2)_CONF_ENV += \
 	LIBS="$$(call conan-infra-autotools-var,$$($(2)_CONAN_DIR),LIBS)"
 
 define $(2)_CONAN_AUTOTOOLS
-	test -n "$$$$(find $$($$(PKG)_CONAN_DIR) -name conanautotoolsdeps.sh)"
+	test -f $$($$(PKG)_CONAN_DIR)/deploy/generators/conanautotoolsdeps.sh
 endef
 $(2)_PRE_CONFIGURE_HOOKS += $(2)_CONAN_AUTOTOOLS
 endif

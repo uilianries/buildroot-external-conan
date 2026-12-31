@@ -3,13 +3,17 @@
 # It finds the host directory (the SDK) from its own location,
 # <host directory>/share/conan/profiles, so the SDK can be moved.
 {% set host_dir = os.path.normpath(os.path.join(profile_dir, "..", "..", "..")) %}
+{# Empty when the toolchain has no C++ compiler #}
+{% set cxx = "@@TARGET_CXX@@" %}
 [settings]
 os=Linux
 arch=@@ARCH@@
 compiler=gcc
 compiler.version=@@GCC_VERSION@@
+{% if cxx %}
 compiler.libcxx=libstdc++11
 compiler.cppstd=@@CPPSTD@@
+{% endif %}
 build_type=@@BUILD_TYPE@@
 [conf]
 tools.build:sysroot={{ host_dir }}/@@STAGING_SUBDIR@@
@@ -17,9 +21,11 @@ tools.build:sysroot={{ host_dir }}/@@STAGING_SUBDIR@@
 # against the Buildroot sysroot, and its binaries are not run.
 tools.build.cross_building:cross_build=True
 tools.build.cross_building:can_run=False
-tools.build:compiler_executables=@@COMPILER_EXECUTABLES@@
+tools.build:compiler_executables={"c": "{{ host_dir }}/@@TARGET_CC@@"{% if cxx %}, "cpp": "{{ host_dir }}/{{ cxx }}"{% endif %}}
 # Chain the CMake toolchain file of Buildroot
 tools.cmake.cmaketoolchain:user_toolchain=["{{ host_dir }}/share/buildroot/toolchainfile.cmake"]
 [buildenv]
 CC={{ host_dir }}/@@TARGET_CC@@
-CXX={{ host_dir }}/@@TARGET_CXX@@
+{% if cxx %}
+CXX={{ host_dir }}/{{ cxx }}
+{% endif %}

@@ -5,6 +5,8 @@ It splits the files of the host context packages of the graph:
 - target/: executables and shared libraries, for the root filesystem
 - staging/: headers and libraries, to build against
 - licenses/ and packages.json: for legal-info
+
+It also links generators/ to the folder of the files of the generators.
 """
 
 import json
@@ -44,6 +46,8 @@ def deploy(graph, output_folder, **kwargs):
     staging = os.path.join(output_folder, "staging", "usr")
     os.makedirs(target)
     os.makedirs(staging)
+    os.symlink(conanfile.generators_folder,
+               os.path.join(output_folder, "generators"))
     packages = []
     direct_programs = conanfile.conf.get(
         "user.buildroot_conan:direct_programs", default=True, check_type=bool)

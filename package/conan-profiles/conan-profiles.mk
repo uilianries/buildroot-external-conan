@@ -53,18 +53,9 @@ HOST_CONAN_PROFILES_GCC_VERSION = $(call qstrip,$(BR2_TOOLCHAIN_GCC_AT_LEAST))
 # Paths relative to the host directory, which the profile computes from
 # its own location when Conan loads it
 HOST_CONAN_PROFILES_CC = $(patsubst $(HOST_DIR)/%,%,$(TARGET_CC))
-HOST_CONAN_PROFILES_CXX = $(patsubst $(HOST_DIR)/%,%,$(TARGET_CXX))
-
-ifeq ($(BR2_INSTALL_LIBSTDCPP),y)
-HOST_CONAN_PROFILES_COMPILER_EXECUTABLES = {"c": "{{ host_dir }}/$(HOST_CONAN_PROFILES_CC)", "cpp": "{{ host_dir }}/$(HOST_CONAN_PROFILES_CXX)"}
-else
-HOST_CONAN_PROFILES_COMPILER_EXECUTABLES = {"c": "{{ host_dir }}/$(HOST_CONAN_PROFILES_CC)"}
-# No C++ compiler: drop the C++ settings and variables
-HOST_CONAN_PROFILES_SED_NO_CXX = \
-	-e '/^compiler\.libcxx=/d' \
-	-e '/^compiler\.cppstd=/d' \
-	-e '/^CXX=/d'
-endif
+# Empty without a C++ compiler, so the profile leaves out the C++ settings
+HOST_CONAN_PROFILES_CXX = \
+	$(if $(BR2_INSTALL_LIBSTDCPP),$(patsubst $(HOST_DIR)/%,%,$(TARGET_CXX)))
 
 define HOST_CONAN_PROFILES_INSTALL_CMDS
 	@if [ -z "$(HOST_CONAN_PROFILES_ARCH)" ]; then \
@@ -85,10 +76,8 @@ define HOST_CONAN_PROFILES_INSTALL_CMDS
 		-e 's#@@CPPSTD@@#$(call qstrip,$(BR2_PACKAGE_HOST_CONAN_PROFILES_CPPSTD))#' \
 		-e 's#@@BUILD_TYPE@@#$(call qstrip,$(BR2_PACKAGE_HOST_CONAN_PROFILES_BUILD_TYPE))#' \
 		-e 's#@@STAGING_SUBDIR@@#$(STAGING_SUBDIR)#' \
-		-e 's#@@COMPILER_EXECUTABLES@@#$(HOST_CONAN_PROFILES_COMPILER_EXECUTABLES)#' \
 		-e 's#@@TARGET_CC@@#$(HOST_CONAN_PROFILES_CC)#' \
 		-e 's#@@TARGET_CXX@@#$(HOST_CONAN_PROFILES_CXX)#' \
-		$(HOST_CONAN_PROFILES_SED_NO_CXX) \
 		$(HOST_CONAN_PROFILES_PKGDIR)/host.in \
 		> $(HOST_CONAN_PROFILES_INSTALL_DIR)/host
 	$(INSTALL) -m 0644 $(HOST_CONAN_PROFILES_PKGDIR)/build \
