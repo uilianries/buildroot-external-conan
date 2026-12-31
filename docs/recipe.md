@@ -35,6 +35,80 @@
    make
    ```
 
+## Your app in your own external tree
+
+Keep the package in an external tree. A package in Buildroot's own `package/` directory cannot use `conan-dependencies`: Buildroot reads it before this tree, so the call does nothing.
+
+A minimal tree with the name `MYAPP`, for a C++ app built with CMake:
+
+```
+myapp/
+├── external.desc
+├── external.mk
+├── Config.in
+├── package/my-app/Config.in
+├── package/my-app/my-app.mk
+└── src/                      CMakeLists.txt, conanfile.txt and the sources
+```
+
+`external.desc`:
+
+```
+name: MYAPP
+desc: My application
+```
+
+`external.mk`:
+
+```
+include $(sort $(wildcard $(BR2_EXTERNAL_MYAPP_PATH)/package/*/*.mk))
+```
+
+`Config.in`:
+
+```
+source "$BR2_EXTERNAL_MYAPP_PATH/package/my-app/Config.in"
+```
+
+`package/my-app/Config.in`:
+
+```
+config BR2_PACKAGE_MY_APP
+	bool "my-app"
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_HOST_CONAN_PROFILES
+```
+
+`package/my-app/my-app.mk`:
+
+```
+MY_APP_VERSION = 0.1.0
+MY_APP_SITE = $(BR2_EXTERNAL_MYAPP_PATH)/src
+MY_APP_SITE_METHOD = local
+MY_APP_CONAN_GENERATORS = CMakeDeps CMakeToolchain
+
+$(eval $(conan-dependencies))
+$(eval $(cmake-package))
+```
+
+The `CMakeLists.txt` needs an `install()` rule, or the program does not reach the root filesystem.
+
+Pass both trees, this one first, then enable `my-app` in **External options > My application**:
+
+```
+make -C <buildroot> O=<output> BR2_EXTERNAL=<path>/buildroot-external-conan:<path>/myapp menuconfig
+make -C <output>
+```
+
+## After a change
+
+| What changed | Command |
+|---|---|
+| Sources of a package with `<PKG>_SITE_METHOD = local` | `make <pkg>-rebuild all` |
+| The conanfile, `<PKG>_CONAN_OPTS` or `<PKG>_CONAN_GENERATORS` | `make <pkg>-reconfigure all` |
+
+Conan runs before the configure step, so `<pkg>-rebuild` does not run it again. With a `conan.lock` next to the conanfile, update the lockfile too when you change the requirements.
+
 ## Variables
 
 | Variable | What it does |

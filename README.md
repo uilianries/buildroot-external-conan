@@ -61,6 +61,13 @@ make -C <buildroot> O=<output> BR2_EXTERNAL=<path>/buildroot-external-conan menu
 
 The options are in **External options**. The name of the tree is `CONAN`, so its path is in `BR2_EXTERNAL_CONAN_PATH`.
 
+When the output directory was already built without Conan, its host Python has no `sqlite3` module. Rebuild it once after enabling Conan:
+
+```
+make -C <output> host-python3-dirclean
+make -C <output>
+```
+
 ## What the tree adds
 
 | Package | Option | What it does |
