@@ -16,7 +16,9 @@
 ## What you need
 
 - A Buildroot configuration with this tree added (see [Adding the tree](../README.md#adding-the-tree)).
+- For C++ apps, a toolchain with C++ support: `BR2_TOOLCHAIN_BUILDROOT_CXX` for the internal toolchain, or `BR2_TOOLCHAIN_EXTERNAL_CXX` for a custom external one.
 - An app with a conanfile (`conanfile.txt` or `conanfile.py`) and, for the commands below, the `CMakeDeps` and `CMakeToolchain` generators.
+- On the app developer's machine: CMake 3.23 or newer, as the SDK does not include CMake by default, and access to a Conan remote with your dependencies.
 
 ## Steps
 
@@ -47,7 +49,7 @@
 
 ## Result
 
-A binary for the device in your build folder.
+A binary for the device. With `cmake_layout` in the `[layout]` section of your conanfile, it is in `build/Release` (for `build_type=Release`). Without a layout, the build files and the binary are in your project folder.
 
 ## What the SDK contains
 
@@ -59,6 +61,7 @@ They are in `share/conan/profiles` of the SDK. Each profile finds the SDK from i
   - `arch` comes from the target architecture of the configuration. For 32-bit ARM it also depends on the architecture level and the float ABI. Set `BR2_PACKAGE_HOST_CONAN_PROFILES_ARCH` when it cannot be derived, for example for big-endian ARM.
   - `compiler.version` is the major version of the GCC toolchain (`BR2_TOOLCHAIN_GCC_AT_LEAST`), internal or external.
   - `compiler.cppstd` and `build_type` come from `BR2_PACKAGE_HOST_CONAN_PROFILES_CPPSTD` (default `gnu17`) and `BR2_PACKAGE_HOST_CONAN_PROFILES_BUILD_TYPE` (default `Release`). Without C++ support in the toolchain, the C++ settings are left out.
+  - In CMake projects, `build_type` does not select the optimization or debug flags. `toolchainfile.cmake` applies the flags of the Buildroot configuration and clears the CMake `Debug` flags, so `build_type=Debug` does not add `-g`. To change the flags, change the Buildroot configuration (`BR2_OPTIMIZE_*`, `BR2_ENABLE_DEBUG`) and build the SDK again.
   - The sysroot is the staging directory of the SDK, so CMake finds the libraries already in it with `find_package()`.
   - The compilers are the cross compilers of the SDK, also exported as `CC` and `CXX` for the build systems that read them.
   - Conan always treats the build as a cross-build and does not run the binaries it builds.
