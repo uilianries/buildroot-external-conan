@@ -1,0 +1,32 @@
+menuconfig BR2_PACKAGE_CONAN_PACKAGES
+	bool "conan-packages"
+	select BR2_PACKAGE_HOST_CONAN_PROFILES
+	help
+	  Install the Conan packages required by a conanfile, and all
+	  their dependencies, into the root filesystem.
+
+	  https://conan.io
+
+if BR2_PACKAGE_CONAN_PACKAGES
+
+config BR2_PACKAGE_CONAN_PACKAGES_CONANFILE
+	string "conanfile"
+	help
+	  Path of the conanfile.txt or conanfile.py that requires the
+	  packages of the image.
+
+config BR2_PACKAGE_CONAN_PACKAGES_LOCKFILE
+	string "lockfile"
+	help
+	  Optional Conan lockfile, to use the same recipe revisions in
+	  every build. Without it, a lockfile is generated when the
+	  packages are downloaded.
+
+config BR2_PACKAGE_CONAN_PACKAGES_REMOTE_URL
+	string "remote URL"
+	help
+	  Optional Conan remote, searched before ConanCenter. Set the
+	  CONAN_LOGIN_USERNAME and CONAN_PASSWORD environment variables
+	  if it needs authentication.
+
+endif

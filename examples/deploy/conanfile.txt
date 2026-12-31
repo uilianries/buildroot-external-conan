@@ -1,0 +1,6 @@
+[requires]
+mosquitto/2.0.18
+
+[options]
+*:shared=True
+mosquitto/*:clients=True

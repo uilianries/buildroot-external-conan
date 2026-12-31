@@ -20,7 +20,15 @@ A [Buildroot](https://buildroot.org) external tree (br2-external) that brings th
 
 Guide: [Cross-compile with the SDK](docs/sdk.md). Runnable example: [examples/sdk](examples/sdk).
 
-Building your app as a Buildroot package, and installing Conan packages into the root filesystem, are not available yet.
+### Install Conan packages into the root filesystem
+
+**Problem:** a package is already in a Conan remote and you want it in your image.
+
+**Solution:** require it in a conanfile. The `conan-packages` package installs it and its dependencies.
+
+Guide: [Install Conan packages into the root filesystem](docs/deploy.md). Example: [examples/deploy](examples/deploy).
+
+Building your app as a Buildroot package is not available yet.
 
 ### Host and build profiles
 
@@ -53,6 +61,7 @@ The options are in **External options**. The name of the tree is `CONAN`, so its
 |---|---|---|
 | `host-python-conan` | `BR2_PACKAGE_HOST_PYTHON_CONAN` | The `conan` command in the host directory |
 | `host-conan-profiles` | `BR2_PACKAGE_HOST_CONAN_PROFILES` | Host and build profiles in `share/conan/profiles` of the host directory |
+| `conan-packages` | `BR2_PACKAGE_CONAN_PACKAGES` | Installs the packages of a conanfile into the root filesystem |
 | `host-python-fasteners` | (dependency) | Not in Buildroot |
 | `host-python-colorama`, `host-python-distro` | (dependency) | Host variants of Buildroot packages that only have a target variant |
 

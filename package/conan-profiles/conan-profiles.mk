@@ -4,7 +4,9 @@
 #
 ################################################################################
 
-HOST_CONAN_PROFILES_DEPENDENCIES = toolchain host-python-conan
+# The profiles come from the configuration, so the toolchain is not needed
+# and downloading Conan packages does not build it
+HOST_CONAN_PROFILES_DEPENDENCIES = host-python-conan
 
 # Not named <PKG>_DIR, which Buildroot sets to the build directory
 HOST_CONAN_PROFILES_INSTALL_DIR = $(HOST_DIR)/share/conan/profiles

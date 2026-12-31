@@ -1,0 +1,7 @@
+# Buildroot configuration of the deploy example: an aarch64 root
+# filesystem with the Mosquitto MQTT clients from Conan, without kernel
+BR2_aarch64=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+
+BR2_PACKAGE_CONAN_PACKAGES=y
+BR2_PACKAGE_CONAN_PACKAGES_CONANFILE="$(BR2_EXTERNAL_CONAN_PATH)/examples/deploy/conanfile.txt"
