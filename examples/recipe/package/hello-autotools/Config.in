@@ -1,0 +1,8 @@
+config BR2_PACKAGE_HELLO_AUTOTOOLS
+	bool "hello-autotools"
+	select BR2_PACKAGE_HOST_CONAN_PROFILES
+	help
+	  Example Autotools application whose dependencies come from
+	  Conan.
+
+	  https://conan.io

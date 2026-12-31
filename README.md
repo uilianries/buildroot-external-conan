@@ -28,7 +28,13 @@ Guide: [Cross-compile with the SDK](docs/sdk.md). Runnable example: [examples/sd
 
 Guide: [Install Conan packages into the root filesystem](docs/deploy.md). Example: [examples/deploy](examples/deploy).
 
-Building your app as a Buildroot package is not available yet.
+### Build your app as a Buildroot package
+
+**Problem:** your app must be built by Buildroot, with dependencies from its conanfile.
+
+**Solution:** add `$(eval $(conan-dependencies))` before the package line of its `.mk` file, such as `cmake-package` or `autotools-package`.
+
+Guide: [Build your app as a Buildroot package](docs/recipe.md). Example: [examples/recipe](examples/recipe).
 
 ### Host and build profiles
 
@@ -61,6 +67,7 @@ The options are in **External options**. The name of the tree is `CONAN`, so its
 |---|---|---|
 | `host-python-conan` | `BR2_PACKAGE_HOST_PYTHON_CONAN` | The `conan` command in the host directory |
 | `host-conan-profiles` | `BR2_PACKAGE_HOST_CONAN_PROFILES` | Host and build profiles in `share/conan/profiles` of the host directory |
+| `conan-dependencies` | (infrastructure) | A package whose dependencies come from Conan |
 | `conan-packages` | `BR2_PACKAGE_CONAN_PACKAGES` | Installs the packages of a conanfile into the root filesystem |
 | `host-python-fasteners` | (dependency) | Not in Buildroot |
 | `host-python-colorama`, `host-python-distro` | (dependency) | Host variants of Buildroot packages that only have a target variant |

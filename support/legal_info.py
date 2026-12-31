@@ -39,8 +39,16 @@ def main():
     with open(args.packages) as f:
         packages = json.load(f)
 
+    # Another package of the image may have listed a Conan package already
+    listed = set()
+    if os.path.exists(args.manifest):
+        with open(args.manifest, newline="") as f:
+            listed = {tuple(row[:2]) for row in csv.reader(f)}
+
     deployed = os.path.join(os.path.dirname(args.packages), "licenses")
     for package in packages:
+        if (f"conan:{package['name']}", package["version"]) in listed:
+            continue
         name = f"{package['name']}-{package['version']}"
         directory = f"conan-{name}"
         if package["license_files"]:

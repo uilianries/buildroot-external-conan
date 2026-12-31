@@ -1,0 +1,11 @@
+comment "hello-conan needs a toolchain w/ C++"
+	depends on !BR2_INSTALL_LIBSTDCPP
+
+config BR2_PACKAGE_HELLO_CONAN
+	bool "hello-conan"
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_HOST_CONAN_PROFILES
+	help
+	  Example application whose dependencies come from Conan.
+
+	  https://conan.io

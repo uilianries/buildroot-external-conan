@@ -45,13 +45,15 @@ def deploy(graph, output_folder, **kwargs):
     os.makedirs(target)
     os.makedirs(staging)
     packages = []
+    direct_programs = conanfile.conf.get(
+        "user.buildroot_conan:direct_programs", default=True, check_type=bool)
 
     for require, dep in conanfile.dependencies.host.items():
         if dep.package_folder is None:
             continue
         cpp_info = dep.cpp_info.aggregated_components()
         # Programs of static dependencies are not needed at run time
-        if require.direct or require.run:
+        if require.run or (require.direct and direct_programs):
             for folder in cpp_info.bindirs:
                 _copy(folder, os.path.join(target, "bin"), output)
         for folder in cpp_info.libdirs:

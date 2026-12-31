@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_CONAN_EXAMPLE_PATH/package/hello-conan/Config.in"
+source "$BR2_EXTERNAL_CONAN_EXAMPLE_PATH/package/hello-autotools/Config.in"

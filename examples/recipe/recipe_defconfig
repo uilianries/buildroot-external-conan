@@ -1,0 +1,7 @@
+# Buildroot configuration of the recipe example: an aarch64 root
+# filesystem with the hello-conan application, without kernel
+BR2_aarch64=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+
+BR2_PACKAGE_HELLO_CONAN=y
+BR2_PACKAGE_HELLO_AUTOTOOLS=y

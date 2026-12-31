@@ -22,11 +22,4 @@ config BR2_PACKAGE_CONAN_PACKAGES_LOCKFILE
 	  every build. Without it, a lockfile is generated when the
 	  packages are downloaded.
 
-config BR2_PACKAGE_CONAN_PACKAGES_REMOTE_URL
-	string "remote URL"
-	help
-	  Optional Conan remote, searched before ConanCenter. Set the
-	  CONAN_LOGIN_USERNAME and CONAN_PASSWORD environment variables
-	  if it needs authentication.
-
 endif

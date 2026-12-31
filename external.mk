@@ -1,3 +1,4 @@
+include $(BR2_EXTERNAL_CONAN_PATH)/package/pkg-conan.mk
 include $(sort $(wildcard $(BR2_EXTERNAL_CONAN_PATH)/package/*/*.mk))
 
 # Conan keeps its package cache in an sqlite3 database, but Buildroot

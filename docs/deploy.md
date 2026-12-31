@@ -41,15 +41,15 @@
 |---|---|
 | `BR2_PACKAGE_CONAN_PACKAGES_CONANFILE` | Path of the conanfile. Required |
 | `BR2_PACKAGE_CONAN_PACKAGES_LOCKFILE` | Conan lockfile, to use the same recipe revisions in every build |
-| `BR2_PACKAGE_CONAN_PACKAGES_REMOTE_URL` | Conan remote searched before ConanCenter. For authentication, set `CONAN_LOGIN_USERNAME` and `CONAN_PASSWORD` |
+| `BR2_PACKAGE_HOST_CONAN_PROFILES_REMOTE_URL` | Conan remote searched before ConanCenter, in the **conan-profiles** options. For authentication, set `CONAN_LOGIN_USERNAME` and `CONAN_PASSWORD` |
 
 ## What happens
 
-- **Download** (`make source`): Conan resolves the dependency graph with the host and build profiles, and downloads recipes, sources and the available binaries into `$(BR2_DL_DIR)/conan`.
+- **Download** (`make source`): Conan resolves the dependency graph with the host and build profiles, and downloads recipes, sources and the available binaries into `$(BR2_DL_DIR)/conan`. It also builds the tool requirements, as some download while they build.
 - **Build:** Conan builds the missing binaries without network access.
 - **Install:** executables go to `/usr/bin` and shared libraries to `/usr/lib` of the root filesystem. Programs are taken from the packages you require directly and from those needed at run time. Headers and libraries go to the staging directory.
 
-To keep the recipe revisions of a build, copy `output/build/conan-packages/conan.lock` and set it as the lockfile.
+To keep the recipe revisions of a build, copy `output/build/conan-packages/conan/conan.lock` and set it as the lockfile.
 
 ## Legal information
 

@@ -33,4 +33,12 @@ config BR2_PACKAGE_HOST_CONAN_PROFILES_BUILD_TYPE
 	help
 	  Conan 'build_type' setting of the host profile.
 
+config BR2_PACKAGE_HOST_CONAN_PROFILES_REMOTE_URL
+	string "remote URL"
+	help
+	  Optional Conan remote, searched before ConanCenter when
+	  Buildroot downloads Conan packages. Set the
+	  CONAN_LOGIN_USERNAME and CONAN_PASSWORD environment variables
+	  if it needs authentication.
+
 endif
