@@ -51,6 +51,10 @@
 
 A binary for the device. With `cmake_layout` in the `[layout]` section of your conanfile, it is in `build/Release` (for `build_type=Release`). Without a layout, the build files and the binary are in your project folder.
 
+## Example
+
+[examples/sdk](../examples/sdk) builds the SDK, builds an app with it and runs the app with QEMU. The app uses Conan packages for the device and a Conan tool requirement built for your machine.
+
 ## What the SDK contains
 
 ### The two profiles

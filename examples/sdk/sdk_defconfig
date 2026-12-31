@@ -1,0 +1,12 @@
+# Buildroot configuration of the SDK example: an aarch64 toolchain,
+# without kernel or image
+BR2_aarch64=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+# BR2_TARGET_ROOTFS_TAR is not set
+
+# Conan client and profiles in the SDK
+BR2_PACKAGE_HOST_CONAN_PROFILES=y
+
+# QEMU user mode emulator in the SDK, to run the application
+BR2_PACKAGE_HOST_QEMU=y
+BR2_PACKAGE_HOST_QEMU_LINUX_USER_MODE=y

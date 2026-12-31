@@ -18,7 +18,7 @@ A [Buildroot](https://buildroot.org) external tree (br2-external) that brings th
     --build=missing
 ```
 
-Guide: [Cross-compile with the SDK](docs/sdk.md)
+Guide: [Cross-compile with the SDK](docs/sdk.md). Runnable example: [examples/sdk](examples/sdk).
 
 Building your app as a Buildroot package, and installing Conan packages into the root filesystem, are not available yet.
 
@@ -61,7 +61,6 @@ Enabling Conan also builds the host Python with its `sqlite3` module, which Buil
 ## Known gaps
 
 - The host variants of `python-colorama` and `python-distro` and the `sqlite3` change of the host Python belong in Buildroot itself. They are here until they are accepted upstream.
-- No example project yet.
 
 ## License
 
